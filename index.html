@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Algorithm Visualizer</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+    <h1>Algorithm Visualizer</h1>
+
+    <div class="tabs">
+        <button onclick="showSection('astar')">A* Search</button>
+        <button onclick="showSection('graph')">Graph Coloring</button>
+    </div>
+
+    <!-- A* SECTION -->
+    <section id="astar" class="section">
+        <h2>A* Search Algorithm</h2>
+        <canvas id="gridCanvas" width="500" height="500"></canvas>
+
+        <div class="controls">
+            <button onclick="generateGrid()">Reset Grid</button>
+            <button onclick="runAStar()">Run A*</button>
+        </div>
+    </section>
+
+
+    <!-- GRAPH COLORING SECTION -->
+    <section id="graph" class="section hidden">
+        <h2>Graph Coloring Algorithm</h2>
+
+        <canvas id="graphCanvas" width="500" height="500"></canvas>
+
+        <div class="controls">
+            <button onclick="addNodeMode()">Add Node</button>
+            <button onclick="addEdgeMode()">Add Edge</button>
+            <button onclick="colorGraph()">Color Graph</button>
+            <button onclick="resetGraph()">Reset Graph</button>
+        </div>
+
+    </section>
+
+    <script src="js/ui.js"></script>
+    <script src="js/astar.js"></script>
+    <script src="js/graphcoloring.js"></script>
+</body>
+</html>
