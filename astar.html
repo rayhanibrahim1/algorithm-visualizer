@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A* Pathfinding Visualizer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<h1 class="title">A* Pathfinding Visualizer</h1>
+<a href="index.html" class="back-btn">← Back to Menu</a>
+
+<div class="container">
+
+    <div class="left-panel">
+        <h2>Instructions</h2>
+        <ul>
+            <li>Click grid to add/remove obstacles</li>
+            <li>Green = Start, Red = Goal</li>
+            <li>Press Run A* to start</li>
+        </ul>
+
+        <button id="runAStar" class="run">Run A*</button>
+        <button id="resetAStar" class="reset">Reset Grid</button>
+
+        <h3>Steps</h3>
+        <div id="steps" class="steps-box"></div>
+    </div>
+
+    <div class="right-panel">
+        <canvas id="astarCanvas" width="500" height="500"></canvas>
+    </div>
+
+</div>
+
+<script src="js/astar.js"></script>
+</body>
+</html>

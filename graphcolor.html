@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph Coloring Visualizer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<h1 class="title">Graph Coloring Visualizer</h1>
+<a href="index.html" class="back-btn">← Back to Menu</a>
+
+<div class="container">
+
+    <div class="left-panel">
+        <h2>Instructions</h2>
+        <ul>
+            <li>Click canvas to add nodes</li>
+            <li>Select Add Edge → click two nodes</li>
+            <li>Press Color Graph to run</li>
+        </ul>
+
+        <button id="addNode">Add Node</button>
+        <button id="addEdge">Add Edge</button>
+        <button id="colorGraph" class="run">Color Graph</button>
+        <button id="resetGraph" class="reset">Reset Graph</button>
+
+        <h3>Steps</h3>
+        <div id="steps" class="steps-box"></div>
+    </div>
+
+    <div class="right-panel">
+        <div class="graph-box">
+            <canvas id="graphCanvas" width="500" height="500"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/graphcolor.js"></script>
+</body>
+</html>
