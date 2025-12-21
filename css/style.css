@@ -1,43 +1,113 @@
 body {
+    margin: 0;
     font-family: Arial, sans-serif;
+    background: #f4f4f4;
+}
+
+.title {
     text-align: center;
-    background: #f0f0f0;
+    margin: 20px 0;
 }
 
-h1 {
-    margin-top: 20px;
+.back-btn {
+    margin-left: 20px;
+    text-decoration: none;
+    font-size: 16px;
+    color: #333;
 }
 
-.tabs button {
-    padding: 10px 20px;
-    margin: 10px;
-    background: #1e90ff;
-    color: white;
+.container {
+    display: flex;
+    padding: 20px;
+}
+
+/* LEFT PANEL */
+.left-panel {
+    width: 30%;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    height: 80vh;
+    overflow-y: auto;
+}
+
+.left-panel ul {
+    padding-left: 18px;
+}
+
+.left-panel button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
     border: none;
-    border-radius: 6px;
+    border-radius: 5px;
+    font-size: 15px;
     cursor: pointer;
+    color: white;
 }
 
-.section {
-    margin-top: 20px;
+.run {
+    background-color: #4CAF50;
 }
 
-.hidden {
-    display: none;
+.reset {
+    background-color: #f44336;
+}
+
+/* RIGHT PANEL */
+.right-panel {
+    width: 70%;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 canvas {
     background: white;
-    border: 2px solid black;
-    margin-top: 15px;
+    border: 2px solid #333;
 }
 
-.controls button {
-    padding: 10px 20px;
-    margin: 10px;
-    background: #28a745;
+/* STEPS */
+.steps-box {
+    margin-top: 10px;
+    height: 200px;
+    overflow-y: auto;
+    padding: 10px;
+    background: #eee;
+    border-radius: 5px;
+    border: 1px solid #bbb;
+    font-size: 14px;
+}
+
+/* GRAPH COLOR BORDER */
+.graph-box {
+    border: 3px solid #007bff;
+    padding: 10px;
+    border-radius: 8px;
+    background: #fafafa;
+}
+.home-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 80px;
+}
+
+.menu-btn {
+    width: 320px;
+    padding: 18px;
+    margin: 15px;
+    text-align: center;
+    background: #2196f3;
     color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
+    font-size: 22px;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.menu-btn:hover {
+    background: #0b7dda;
 }
