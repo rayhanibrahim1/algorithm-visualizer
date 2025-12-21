@@ -1,128 +1,132 @@
-const gridSize = 20;
-let grid = [];
-const canvas = document.getElementById("gridCanvas");
+const canvas = document.getElementById("astarCanvas");
 const ctx = canvas.getContext("2d");
 
-let start = { x: 0, y: 0 };
-let goal = { x: 19, y: 19 };
+const rows = 20, cols = 20;
+const cell = canvas.width / cols;
 
-generateGrid();
+let grid = [];
+let start = { x: 1, y: 1 };
+let goal = { x: 18, y: 18 };
 
-// ------------------ GRID -------------------
-
-function generateGrid() {
+function initGrid() {
     grid = [];
-    for (let i = 0; i < gridSize; i++) {
-        let row = [];
-        for (let j = 0; j < gridSize; j++) {
-            row.push(0);
-        }
-        grid.push(row);
+    for (let y = 0; y < rows; y++) {
+        grid[y] = [];
+        for (let x = 0; x < cols; x++) grid[y][x] = 0;
     }
-    drawGrid();
+}
+initGrid();
+
+function drawGrid(open = [], closed = [], path = []) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+            ctx.fillStyle = grid[y][x] === 1 ? "black" : "white";
+            ctx.fillRect(x * cell, y * cell, cell, cell);
+            ctx.strokeRect(x * cell, y * cell, cell, cell);
+        }
+    }
+
+    closed.forEach(n => {
+        ctx.fillStyle = "lightblue";
+        ctx.fillRect(n.x * cell, n.y * cell, cell, cell);
+    });
+
+    open.forEach(n => {
+        ctx.fillStyle = "yellow";
+        ctx.fillRect(n.x * cell, n.y * cell, cell, cell);
+    });
+
+    path.forEach(n => {
+        ctx.fillStyle = "purple";
+        ctx.fillRect(n.x * cell, n.y * cell, cell, cell);
+    });
+
+    ctx.fillStyle = "green";
+    ctx.fillRect(start.x * cell, start.y * cell, cell, cell);
+
+    ctx.fillStyle = "red";
+    ctx.fillRect(goal.x * cell, goal.y * cell, cell, cell);
 }
 
-canvas.addEventListener("click", (e) => {
+drawGrid();
+
+canvas.addEventListener("click", e => {
     const rect = canvas.getBoundingClientRect();
-    let x = Math.floor((e.clientX - rect.left) / 25);
-    let y = Math.floor((e.clientY - rect.top) / 25);
-    grid[y][x] = grid[y][x] === 1 ? 0 : 1;
+    const x = Math.floor((e.clientX - rect.left) / cell);
+    const y = Math.floor((e.clientY - rect.top) / cell);
+
+    if ((x === start.x && y === start.y) || (x === goal.x && y === goal.y)) return;
+    grid[y][x] = grid[y][x] ? 0 : 1;
     drawGrid();
 });
 
-function drawGrid() {
-    ctx.clearRect(0, 0, 500, 500);
-    
-    for (let y = 0; y < gridSize; y++) {
-        for (let x = 0; x < gridSize; x++) {
-            ctx.fillStyle = grid[y][x] === 1 ? "black" : "white";
-            ctx.fillRect(x * 25, y * 25, 25, 25);
-            ctx.strokeRect(x * 25, y * 25, 25, 25);
-        }
-    }
-
-    // Start and goal
-    ctx.fillStyle = "green";
-    ctx.fillRect(start.x * 25, start.y * 25, 25, 25);
-
-    ctx.fillStyle = "red";
-    ctx.fillRect(goal.x * 25, goal.y * 25, 25, 25);
+function logStep(msg) {
+    const box = document.getElementById("steps");
+    box.innerHTML += msg + "<br>";
+    box.scrollTop = box.scrollHeight;
 }
 
-// ------------------ A* ALGORITHM -------------------
-
-function heuristic(a, b) {
-    return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+function heuristic(x, y) {
+    return Math.abs(x - goal.x) + Math.abs(y - goal.y);
 }
 
 async function runAStar() {
+    logStep("A* Started");
+
     let open = [];
-    let closed = [];
+    let closed = new Set();
 
-    open.push({ ...start, g: 0, f: 0, parent: null });
+    open.push({ x: start.x, y: start.y, g: 0, f: 0, parent: null });
 
-    while (open.length > 0) {
+    while (open.length) {
         open.sort((a, b) => a.f - b.f);
         let current = open.shift();
-
-        closed.push(current);
+        closed.add(current.x + "," + current.y);
 
         if (current.x === goal.x && current.y === goal.y) {
-            drawPath(current);
+            logStep("Goal Reached");
+            let path = [];
+            let node = current;
+            while (node) {
+                path.push({ x: node.x, y: node.y });
+                node = node.parent;
+            }
+            drawGrid(open, [...closed].map(c => {
+                let [x, y] = c.split(",");
+                return { x: +x, y: +y };
+            }), path);
             return;
         }
 
-        let neighbors = [
-            { x: current.x + 1, y: current.y },
-            { x: current.x - 1, y: current.y },
-            { x: current.x, y: current.y + 1 },
-            { x: current.x, y: current.y - 1 }
-        ];
-
-        for (let n of neighbors) {
-            if (n.x < 0 || n.x >= gridSize || n.y < 0 || n.y >= gridSize) continue;
-            if (grid[n.y][n.x] === 1) continue;
-            if (closed.find(c => c.x === n.x && c.y === n.y)) continue;
+        let dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        for (let d of dirs) {
+            let nx = current.x + d[0];
+            let ny = current.y + d[1];
+            if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+            if (grid[ny][nx] === 1) continue;
+            if (closed.has(nx + "," + ny)) continue;
 
             let g = current.g + 1;
-            let f = g + heuristic(n, goal);
-
-            let existing = open.find(o => o.x === n.x && o.y === n.y);
-
-            if (!existing || g < existing.g) {
-                open.push({ ...n, g, f, parent: current });
-            }
+            let f = g + heuristic(nx, ny);
+            open.push({ x: nx, y: ny, g, f, parent: current });
+            logStep(`Visiting (${nx},${ny})`);
         }
 
-        drawGrid();
-        highlightNodes(open, closed);
-        await sleep(50);
+        drawGrid(open, [...closed].map(c => {
+            let [x, y] = c.split(",");
+            return { x: +x, y: +y };
+        }), []);
+        await new Promise(r => setTimeout(r, 60));
     }
 
-    alert("No path found!");
+    logStep("No Path Found");
 }
 
-function highlightNodes(open, closed) {
-    for (let o of open) {
-        ctx.fillStyle = "yellow";
-        ctx.fillRect(o.x * 25, o.y * 25, 25, 25);
-    }
-    for (let c of closed) {
-        ctx.fillStyle = "lightblue";
-        ctx.fillRect(c.x * 25, c.y * 25, 25, 25);
-    }
-
+document.getElementById("runAStar").onclick = runAStar;
+document.getElementById("resetAStar").onclick = () => {
+    initGrid();
     drawGrid();
-}
-
-function drawPath(node) {
-    while (node) {
-        ctx.fillStyle = "purple";
-        ctx.fillRect(node.x * 25, node.y * 25, 25, 25);
-        node = node.parent;
-    }
-}
-
-function sleep(ms) {
-    return new Promise(res => setTimeout(res, ms));
-}
+    document.getElementById("steps").innerHTML = "";
+};
