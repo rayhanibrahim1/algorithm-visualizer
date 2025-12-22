@@ -8,6 +8,7 @@ let grid = [];
 let start = { x: 1, y: 1 };
 let goal = { x: 18, y: 18 };
 
+/* ---------- GRID INIT ---------- */
 function initGrid() {
     grid = [];
     for (let y = 0; y < rows; y++) {
@@ -17,6 +18,7 @@ function initGrid() {
 }
 initGrid();
 
+/* ---------- DRAW ---------- */
 function drawGrid(open = [], closed = [], path = []) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -52,6 +54,7 @@ function drawGrid(open = [], closed = [], path = []) {
 
 drawGrid();
 
+/* ---------- USER INPUT ---------- */
 canvas.addEventListener("click", e => {
     const rect = canvas.getBoundingClientRect();
     const x = Math.floor((e.clientX - rect.left) / cell);
@@ -62,18 +65,22 @@ canvas.addEventListener("click", e => {
     drawGrid();
 });
 
+/* ---------- STEPS ---------- */
 function logStep(msg) {
     const box = document.getElementById("steps");
     box.innerHTML += msg + "<br>";
     box.scrollTop = box.scrollHeight;
 }
 
+/* ---------- HEURISTIC ---------- */
 function heuristic(x, y) {
     return Math.abs(x - goal.x) + Math.abs(y - goal.y);
 }
 
+/* ---------- A* ALGORITHM ---------- */
 async function runAStar() {
-    logStep("A* Started");
+    document.getElementById("steps").innerHTML = "";
+    logStep("A* Search Started");
 
     let open = [];
     let closed = new Set();
@@ -88,7 +95,7 @@ async function runAStar() {
 
     while (open.length > 0) {
 
-        // pick lowest f-cost node
+        // pick node with lowest f
         open.sort((a, b) => a.f - b.f);
         let current = open.shift();
         let key = `${current.x},${current.y}`;
@@ -96,9 +103,11 @@ async function runAStar() {
         if (closed.has(key)) continue;
         closed.add(key);
 
+        logStep(`Selected node (${current.x}, ${current.y})`);
+
         // goal reached
         if (current.x === goal.x && current.y === goal.y) {
-            logStep("Goal Reached");
+            logStep("Goal reached – reconstructing path");
 
             let path = [];
             let node = current;
@@ -115,10 +124,11 @@ async function runAStar() {
                 }),
                 path
             );
+            logStep("Path found successfully");
             return;
         }
 
-        // neighbors
+        // explore neighbors
         const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
         for (let d of dirs) {
             let nx = current.x + d[0];
@@ -133,7 +143,6 @@ async function runAStar() {
             let h = heuristic(nx, ny);
             let f = g + h;
 
-            // check if already in open with better cost
             let existing = open.find(n => n.x === nx && n.y === ny);
             if (existing && existing.g <= g) continue;
 
@@ -144,6 +153,8 @@ async function runAStar() {
                 f,
                 parent: current
             });
+
+            logStep(`Added (${nx}, ${ny}) to open list (f=${f})`);
         }
 
         drawGrid(
@@ -155,12 +166,13 @@ async function runAStar() {
             []
         );
 
-        await new Promise(r => setTimeout(r, 60));
+        await new Promise(r => setTimeout(r, 80));
     }
 
-    logStep("No Path Found");
+    logStep("No path found");
 }
 
+/* ---------- BUTTONS ---------- */
 document.getElementById("runAStar").onclick = runAStar;
 document.getElementById("resetAStar").onclick = () => {
     initGrid();
