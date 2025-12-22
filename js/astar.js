@@ -78,46 +78,83 @@ async function runAStar() {
     let open = [];
     let closed = new Set();
 
-    open.push({ x: start.x, y: start.y, g: 0, f: 0, parent: null });
+    open.push({
+        x: start.x,
+        y: start.y,
+        g: 0,
+        f: heuristic(start.x, start.y),
+        parent: null
+    });
 
-    while (open.length) {
+    while (open.length > 0) {
+
+        // pick lowest f-cost node
         open.sort((a, b) => a.f - b.f);
         let current = open.shift();
-        closed.add(current.x + "," + current.y);
+        let key = `${current.x},${current.y}`;
 
+        if (closed.has(key)) continue;
+        closed.add(key);
+
+        // goal reached
         if (current.x === goal.x && current.y === goal.y) {
             logStep("Goal Reached");
+
             let path = [];
             let node = current;
             while (node) {
                 path.push({ x: node.x, y: node.y });
                 node = node.parent;
             }
-            drawGrid(open, [...closed].map(c => {
-                let [x, y] = c.split(",");
-                return { x: +x, y: +y };
-            }), path);
+
+            drawGrid(
+                open,
+                [...closed].map(k => {
+                    let [x, y] = k.split(",").map(Number);
+                    return { x, y };
+                }),
+                path
+            );
             return;
         }
 
-        let dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        // neighbors
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
         for (let d of dirs) {
             let nx = current.x + d[0];
             let ny = current.y + d[1];
+            let nKey = `${nx},${ny}`;
+
             if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
             if (grid[ny][nx] === 1) continue;
-            if (closed.has(nx + "," + ny)) continue;
+            if (closed.has(nKey)) continue;
 
             let g = current.g + 1;
-            let f = g + heuristic(nx, ny);
-            open.push({ x: nx, y: ny, g, f, parent: current });
-            logStep(`Visiting (${nx},${ny})`);
+            let h = heuristic(nx, ny);
+            let f = g + h;
+
+            // check if already in open with better cost
+            let existing = open.find(n => n.x === nx && n.y === ny);
+            if (existing && existing.g <= g) continue;
+
+            open.push({
+                x: nx,
+                y: ny,
+                g,
+                f,
+                parent: current
+            });
         }
 
-        drawGrid(open, [...closed].map(c => {
-            let [x, y] = c.split(",");
-            return { x: +x, y: +y };
-        }), []);
+        drawGrid(
+            open,
+            [...closed].map(k => {
+                let [x, y] = k.split(",").map(Number);
+                return { x, y };
+            }),
+            []
+        );
+
         await new Promise(r => setTimeout(r, 60));
     }
 
